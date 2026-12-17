@@ -71,6 +71,7 @@ namespace Hooks {
     }
 
     void Install_Hooks() {
+        PollInputDevicesHook::Install();
         SneakHandlerCanProcessHook::Install();
         SprintHandlerCanProcessHook::Install();
     }

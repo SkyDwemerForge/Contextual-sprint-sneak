@@ -17,3 +17,7 @@ cmake-build*
 
 # Skyrim archive files
 *.bsa
+
+specs/*
+.specify/*
+.claude/skills/speckit-*

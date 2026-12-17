@@ -1,4 +1,6 @@
 #pragma once
+#include <format>
+
 #include "detours.hpp"
 #include "REL/Relocation.h"
 #include "SKSE/SKSE.h"
@@ -77,7 +79,7 @@ namespace Hook::stl {
 
         if (!target.address()) {
             SKSE::stl::report_and_fail(
-                fmt::format("Invalid target address for detour [{} + 0x{:X}]", a_relId.id(), a_relId.offset()));
+                std::format("Invalid target address for detour [{} + 0x{:X}]", a_relId.id(), a_relId.offset()));
         }
 
         T::func = reinterpret_cast<decltype(T::func)>(target.address());
@@ -87,14 +89,14 @@ namespace Hook::stl {
 
         if (LONG attachResult = DetourAttach(&reinterpret_cast<PVOID&>(T::func), T::thunk); attachResult != NO_ERROR) {
             DetourTransactionAbort();
-            SKSE::stl::report_and_fail(fmt::format("Detour Attach Failed [{} + 0x{:X}] - Error: {}", a_relId.id(),
+            SKSE::stl::report_and_fail(std::format("Detour Attach Failed [{} + 0x{:X}] - Error: {}", a_relId.id(),
                                                    a_relId.offset(), attachResult));
         }
 
         LONG error = DetourTransactionCommit();
         if (error != NO_ERROR) {
             SKSE::stl::report_and_fail(
-                fmt::format("Detour Write Failed [{} + 0x{:X}] - Error: {}", a_relId.id(), a_relId.offset(), error));
+                std::format("Detour Write Failed [{} + 0x{:X}] - Error: {}", a_relId.id(), a_relId.offset(), error));
         }
     }
 
@@ -104,7 +106,7 @@ namespace Hook::stl {
 
         if (!target.address()) {
             SKSE::stl::report_and_fail(
-                fmt::format("Invalid target address for detour replace [{} + 0x{:X}]", a_relId.id(), a_relId.offset()));
+                std::format("Invalid target address for detour replace [{} + 0x{:X}]", a_relId.id(), a_relId.offset()));
         }
 
         auto targetFunc = reinterpret_cast<PVOID>(target.address());
@@ -114,13 +116,13 @@ namespace Hook::stl {
 
         if (LONG attachResult = DetourAttach(&targetFunc, T::thunk); attachResult != NO_ERROR) {
             DetourTransactionAbort();
-            SKSE::stl::report_and_fail(fmt::format("Detour Replace Attach Failed [{} + 0x{:X}] - Error: {}",
+            SKSE::stl::report_and_fail(std::format("Detour Replace Attach Failed [{} + 0x{:X}] - Error: {}",
                                                    a_relId.id(), a_relId.offset(), attachResult));
         }
 
         LONG error = DetourTransactionCommit();
         if (error != NO_ERROR) {
-            SKSE::stl::report_and_fail(fmt::format("Detour Replace Write Failed [{} + 0x{:X}] - Error: {}",
+            SKSE::stl::report_and_fail(std::format("Detour Replace Write Failed [{} + 0x{:X}] - Error: {}",
                                                    a_relId.id(), a_relId.offset(), error));
         }
     }
@@ -134,7 +136,7 @@ namespace Hook::stl {
         void** vtable = *static_cast<void***>(target);
         if (!vtable || !vtable[idx]) {
             SKSE::stl::report_and_fail(
-                fmt::format("Detour vFunc Write Failed - Invalid vtable or function at index {}", idx));
+                std::format("Detour vFunc Write Failed - Invalid vtable or function at index {}", idx));
         }
 
         T::func = reinterpret_cast<decltype(T::func)>(vtable[idx]);
@@ -146,12 +148,12 @@ namespace Hook::stl {
             attachResult != NO_ERROR) {
             DetourTransactionAbort();
             SKSE::stl::report_and_fail(
-                fmt::format("Detour vFunc Attach Failed at index {} - Error: {}", idx, attachResult));
+                std::format("Detour vFunc Attach Failed at index {} - Error: {}", idx, attachResult));
         }
 
         LONG error = DetourTransactionCommit();
         if (error != NO_ERROR) {
-            SKSE::stl::report_and_fail(fmt::format("Detour vFunc Write Failed at index {} - Error: {}", idx, error));
+            SKSE::stl::report_and_fail(std::format("Detour vFunc Write Failed at index {} - Error: {}", idx, error));
         }
     }
 }

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(SprintSneakContextual VERSION 1.0 LANGUAGES CXX)
+project(SprintSneakContextual VERSION 1.1 LANGUAGES CXX)
 
 if(DEFINED ENV{SKYRIM_MODS_FOLDER} AND IS_DIRECTORY "$ENV{SKYRIM_MODS_FOLDER}")
     set(OUTPUT_FOLDER "$ENV{SKYRIM_MODS_FOLDER}/${PROJECT_NAME}")
@@ -50,4 +50,12 @@ if(DEFINED OUTPUT_FOLDER)
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${PROJECT_NAME}>" "${DLL_FOLDER}/$<TARGET_FILE_NAME:${PROJECT_NAME}>"
         VERBATIM
     )
+endif()
+
+# Standalone unit tests for the SprintIntent state machine (standard library only, no CommonLib).
+option(SSC_BUILD_TESTS "Build SprintIntent unit tests" OFF)
+if(SSC_BUILD_TESTS)
+    add_executable(SprintIntentTests tests/SprintIntentTests.cpp)
+    target_include_directories(SprintIntentTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_features(SprintIntentTests PRIVATE cxx_std_23)
 endif()
