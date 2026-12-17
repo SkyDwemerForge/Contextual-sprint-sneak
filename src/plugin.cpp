@@ -112,7 +112,7 @@ namespace {
 
 }
 
-extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* skse) {
+SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
     SKSE::Init(skse);
     InitializeLogger();
     if (const auto mi = SKSE::GetMessagingInterface()) {
