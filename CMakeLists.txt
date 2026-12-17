@@ -51,3 +51,11 @@ if(DEFINED OUTPUT_FOLDER)
         VERBATIM
     )
 endif()
+
+# Standalone unit tests for the SprintIntent state machine (standard library only, no CommonLib).
+option(SSC_BUILD_TESTS "Build SprintIntent unit tests" OFF)
+if(SSC_BUILD_TESTS)
+    add_executable(SprintIntentTests tests/SprintIntentTests.cpp)
+    target_include_directories(SprintIntentTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_features(SprintIntentTests PRIVATE cxx_std_23)
+endif()

@@ -8,6 +8,7 @@
 - **Running (stick pushed all the way)** → Press Sneak → you **start sprinting instead of sneaking**.
 
 In practice, the same button is used to “crouch when idle/walking” and to “burst into a sprint when already running”.  
+Holding the sprint button before you start moving also works: you start sprinting as soon as you move, and again every time you start moving while it is still held.  
 It doesn’t change animations, perks, or stamina cost — it only rewrites the input event *before* the game processes it.
 
 Internally, the mod:
