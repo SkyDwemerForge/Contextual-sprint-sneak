@@ -58,6 +58,12 @@ namespace SSC {
         // Presses sent in the current window (1 = the first one, edge or hold).
         [[nodiscard]] int PressAttempts() const noexcept { return attempts; }
 
+        // Whether the sprint is still being attempted: held, pressed at least once and within the
+        // retry window.
+        [[nodiscard]] bool IsTrying(float nowSecs) const noexcept {
+            return held && attempts > 0 && nowSecs - firstPressAt <= kRetryWindowSecs;
+        }
+
         // Called once per frame, whether or not the action is held, to keep tracking movement.
         Action Update(bool paused, bool moving, bool sprinting, float nowSecs) noexcept {
             if (paused) {

@@ -2,6 +2,7 @@
 
 #include <chrono>
 
+#include "Diagnostics.h"
 #include "PCH.h"
 #include "SSCState.h"
 #include "SprintIntent.h"
@@ -255,6 +256,13 @@ RE::BSEventNotifyControl InputListener::InputListener::ProcessEvent(const SKSE::
 
     std::string_view eventName = a_event->eventName.c_str();
     auto inputID = static_cast<int>(a_event->numArg);
+#ifdef SSC_DIAGNOSTICS
+    if (Diagnostics::IsReference() && inputID >= 0 && (inputID == g_SneakActionID || inputID == g_SprintActionID) &&
+        (eventName == "InputManager_ActionTriggered" || eventName == "InputManager_ActionReleased")) {
+        Diagnostics::OnActionIgnored(inputID);
+        return RE::BSEventNotifyControl::kContinue;
+    }
+#endif
     if (eventName == "InputManager_ActionTriggered") {
         if (inputID == g_SneakActionID) {
             SSC_DEBUG_LOG("[SSC] Tap → Sneak");
@@ -274,7 +282,13 @@ RE::BSEventNotifyControl InputListener::InputListener::ProcessEvent(const SKSE::
 
 // Called from the input poll hook, once per frame, before the frame's input events are dispatched.
 void InputListener::UpdateSSC() {
+#ifdef SSC_DIAGNOSTICS
+    Diagnostics::OnPoll();
+#endif
     TrackPlayerState();
+#ifdef SSC_DIAGNOSTICS
+    if (Diagnostics::IsReference()) return;
+#endif
 
     auto* ui = RE::UI::GetSingleton();
     const bool paused = ui && ui->GameIsPaused();
@@ -288,3 +302,17 @@ void InputListener::UpdateSSC() {
         SendSprintHeld();
     }
 }
+
+bool InputListener::IsTryingToSprint() { return g_sprintIntent.IsTrying(now()); }
+
+#ifdef SSC_DIAGNOSTICS
+bool InputListener::IsOwnEvent(const RE::InputEvent* a_event) {
+    return a_event && (a_event == g_sprintEvent || a_event == g_sneakEvent);
+}
+
+void InputListener::ReleaseHeldSprint() {
+    if (g_sprintIntent.IsHeld()) StopSprint();
+}
+
+bool InputListener::IsPlayerMoving() { return IsPlayerMovingNow(); }
+#endif

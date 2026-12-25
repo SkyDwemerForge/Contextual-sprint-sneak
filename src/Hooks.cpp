@@ -1,5 +1,7 @@
 #include "Hooks.h"
 
+#include "Diagnostics.h"
+#include "DirectionalSprint.h"
 #include "HookUtil.hpp"
 #include "InputListener.h"
 #include "PCH.h"
@@ -15,6 +17,7 @@ namespace Hooks {
                 InputListener::UpdateSSC();
                 if (func == 0) return;
                 reinterpret_cast<Fn*>(func)(a_dispatcher, a_events);
+                DirectionalSprint::AfterInput();
             }
 
             static void Install() {
@@ -27,6 +30,17 @@ namespace Hooks {
             static inline Fn _orig{nullptr};
 
             static bool thunk(RE::SneakHandler* a_this, RE::InputEvent* a_event) {
+#ifdef SSC_DIAGNOSTICS
+                const bool accepted =
+                    Diagnostics::IsReference() ? _orig(a_this, a_event) : Filter(a_this, a_event);
+                Diagnostics::OnCanProcess(a_event, accepted);
+                return accepted;
+#else
+                return Filter(a_this, a_event);
+#endif
+            }
+
+            static bool Filter(RE::SneakHandler* a_this, RE::InputEvent* a_event) {
                 if (std::string_view{a_event->QUserEvent().c_str()} == "Sneak") {
                     if (!SSC::g_sneakOwnedByMod.load(std::memory_order_relaxed)) {
                         SSC_DEBUG_LOG("[SneakHandler] Not my mod sneak");
@@ -52,6 +66,17 @@ namespace Hooks {
             static inline Fn _orig{nullptr};
 
             static bool thunk(RE::SprintHandler* a_this, RE::InputEvent* a_event) {
+#ifdef SSC_DIAGNOSTICS
+                const bool accepted =
+                    Diagnostics::IsReference() ? _orig(a_this, a_event) : Filter(a_this, a_event);
+                Diagnostics::OnCanProcess(a_event, accepted);
+                return accepted;
+#else
+                return Filter(a_this, a_event);
+#endif
+            }
+
+            static bool Filter(RE::SprintHandler* a_this, RE::InputEvent* a_event) {
                 if (std::string_view{a_event->QUserEvent().c_str()} == "Sprint") {
                     if (!SSC::g_sprintOwnedByMod.load(std::memory_order_relaxed)) {
                         SSC_DEBUG_LOG("[SprintHandler] Not my mod sprint");
@@ -74,5 +99,8 @@ namespace Hooks {
         PollInputDevicesHook::Install();
         SneakHandlerCanProcessHook::Install();
         SprintHandlerCanProcessHook::Install();
+#ifdef SSC_DIAGNOSTICS
+        Diagnostics::InstallHooks();
+#endif
     }
 }

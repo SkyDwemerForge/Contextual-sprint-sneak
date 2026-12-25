@@ -21,6 +21,19 @@ Internally, the mod:
 
 No scripts, no menus, no weird dependencies — just clean input logic.
 
+### Sprint in any direction with True Directional Movement
+
+[True Directional Movement](https://www.nexusmods.com/skyrimspecialedition/mods/51614) (TDM) has a vanilla style, in which your character keeps facing the camera with the weapon drawn. In that style the game only accepts a sprint going forward.  
+With this mod, holding sprint also works sideways and backwards: your character turns to where you point and sprints there, and you can change direction while sprinting.
+
+- **TDM is optional.** Without it, or in its directional mode, nothing changes.
+- **To turn it off**, set `bSprintAnyDirection = false` in `Data/SKSE/Plugins/SprintSneakContextual_Settings.ini` and load a save. Without the file, it is on.
+- **It does not act** while blocking, sneaking, aiming, casting, dodging, swimming, mounted, in first person, with a locked target, with auto-move or with the weapon sheathed.
+- **Attacks** started in such a sprint are meant to go in its direction. This needs the behavior patch that comes with TDM; without it, the attack turns to the crosshair.
+- **After you stop**, your character may keep looking where they were running until the next step. That is how TDM works.
+- **Known limit**: mods that ask TDM for the movement direction, such as some dodge mods, may read "forward" during such a sprint.
+- **Tested** with a gamepad, on Skyrim AE 1.7.104 and TDM 2.3.1. The keyboard was not tested. It is off in VR and on game versions newer than 1.7.104.
+
 # CommonLibSSE NG
 
 Because this uses [CommonLibSSE NG](https://github.com/CharmedBaryon/CommonLibSSE-NG), it supports Skyrim SE, AE, GOG, and VR.

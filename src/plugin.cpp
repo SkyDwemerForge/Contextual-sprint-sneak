@@ -1,3 +1,5 @@
+#include "Diagnostics.h"
+#include "DirectionalSprint.h"
 #include "Hooks.h"
 #include "InputListener.h"
 #include "InputManagerAPI.h"
@@ -196,10 +198,20 @@ namespace {
                     SetupInputManagerAPI();
                     s_apiInitialized = true;
                 }
+#ifdef SSC_DIAGNOSTICS
+                Diagnostics::LoadMode();
+#endif
+                DirectionalSprint::Reset();
+                DirectionalSprint::LoadSettings();
                 break;
             }
             case SKSE::MessagingInterface::kDataLoaded: {
                 spdlog::info("[MSG] kDataLoaded");
+#ifdef SSC_DIAGNOSTICS
+                Diagnostics::CacheForms();
+                Diagnostics::LoadMode();
+#endif
+                DirectionalSprint::Init();
                 Hooks::Install_Hooks();
                 spdlog::info("[MSG] Hooks installed.");
                 InputListener::InputListener::Register();
