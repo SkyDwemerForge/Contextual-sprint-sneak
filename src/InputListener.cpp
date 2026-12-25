@@ -303,6 +303,8 @@ void InputListener::UpdateSSC() {
     }
 }
 
+bool InputListener::IsTryingToSprint() { return g_sprintIntent.IsTrying(now()); }
+
 #ifdef SSC_DIAGNOSTICS
 bool InputListener::IsOwnEvent(const RE::InputEvent* a_event) {
     return a_event && (a_event == g_sprintEvent || a_event == g_sneakEvent);

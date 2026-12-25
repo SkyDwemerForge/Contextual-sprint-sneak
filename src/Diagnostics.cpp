@@ -413,6 +413,34 @@ namespace Diagnostics {
                          state->IsSprinting() ? 1 : 0);
         }
 
+        // --- Sprint direction ---------------------------------------------------------------------
+
+        float ToDegrees(float a_radians) {
+            const float degrees = std::fmod(RE::rad_to_deg(a_radians), 360.0f);
+            return degrees < 0.0f ? degrees + 360.0f : degrees;
+        }
+
+        // The horizontal angle of the camera, which TDM keeps relative to the character.
+        std::optional<float> GetCameraYaw(const RE::PlayerCharacter* a_player) {
+            const auto* camera = RE::PlayerCamera::GetSingleton();
+            const auto* state = camera ? camera->currentState.get() : nullptr;
+            if (!state || state->id != RE::CameraState::kThirdPerson) return std::nullopt;
+            return a_player->data.angle.z + static_cast<const RE::ThirdPersonState*>(state)->freeRotation.x;
+        }
+
+        std::string_view PhaseName(SSC::SprintDirection::Phase a_phase) {
+            using Phase = SSC::SprintDirection::Phase;
+            return a_phase == Phase::Running ? "running" : a_phase == Phase::Attack ? "attack" : "idle";
+        }
+
+        struct DirectionTrack {
+            SSC::SprintDirection::Phase phase{};
+            bool active = false;
+            Clock::time_point last{};
+            RE::NiPoint3 position{};
+        };
+        DirectionTrack g_directionTrack;
+
         // --- Hooks --------------------------------------------------------------------------------
 
         bool IsSprintStartEvent(std::string_view a_lower) {
@@ -484,12 +512,13 @@ namespace Diagnostics {
 
                 spdlog::info(
                     "[Diag][{}] hit target=\"{}\" attack={} type={} crit={} sneakAttack={} sneakBonus={:.1f} "
-                    "power={} cond={} damage={:.1f}",
+                    "power={} cond={} damage={:.1f} yaw={:.1f}",
                     ModeName(), target ? target : "", attackName && *attackName ? attackName : "none",
                     type ? std::format("{:08X}", type->GetFormID()) : "n/a", flags.any(Flag::kCritical) ? 1 : 0,
                     flags.any(Flag::kSneakAttack) ? 1 : 0, a_this->sneakAttackBonus,
                     flags.any(Flag::kPowerAttack) ? 1 : 0,
-                    Text(IsMainThread() ? IsSprintingCondition(player) : std::nullopt), a_this->totalDamage);
+                    Text(IsMainThread() ? IsSprintingCondition(player) : std::nullopt), a_this->totalDamage,
+                    ToDegrees(player->data.angle.z));
             }
 
             static void Install() {
@@ -520,6 +549,7 @@ namespace Diagnostics {
         g_sprintPressed.store(false);
         g_player.reset();
         g_playerStamina = {};
+        g_directionTrack = {};
         ForgetMount();
 
         spdlog::info("[Diag] mode={} scenario={} runtime={}", ModeName(), g_scenario,
@@ -597,6 +627,39 @@ namespace Diagnostics {
     }
 
     void OnActionIgnored(int a_id) { spdlog::info("[Diag][{}] action ignored id={}", ModeName(), a_id); }
+
+    void OnDirection(const RE::PlayerCharacter* a_player, const DirectionSample& a_sample) {
+        auto& track = g_directionTrack;
+        const bool changed = a_sample.phase != track.phase;
+        const bool active = a_sample.phase != SSC::SprintDirection::Phase::Idle || a_sample.sprintWanted;
+        const auto now = Clock::now();
+        const double seconds = std::chrono::duration<double>(now - track.last).count();
+        if (!changed && (!active || seconds < 0.1)) return;
+
+        // Measured from the previous line, so only between lines of the same stretch.
+        const auto position = a_player->GetPosition();
+        const bool measured = track.active && seconds > 0.0 && seconds < 0.5;
+        const double speed =
+            std::hypot(position.x - track.position.x, position.y - track.position.y) / std::max(seconds, 0.001);
+
+        const auto angle = [](std::optional<float> a_radians) {
+            return a_radians ? std::format("{:.1f}", ToDegrees(*a_radians)) : std::string("n/a");
+        };
+        const auto camera = GetCameraYaw(a_player);
+        const bool moving = a_sample.rawX != 0.0f || a_sample.rawY != 0.0f;
+        const auto wanted =
+            camera && moving ? std::optional{*camera + std::atan2(a_sample.rawX, a_sample.rawY)} : std::nullopt;
+
+        spdlog::info(
+            "[Diag][{}] dir phase={} raw={:.2f},{:.2f} want={} yaw={} cam={} speed={} sprint={} attack={} lock={} "
+            "ok={} mode={} blocked={}",
+            ModeName(), PhaseName(a_sample.phase), a_sample.rawX, a_sample.rawY, angle(wanted),
+            angle(a_player->data.angle.z), angle(camera), measured ? std::format("{:.1f}", speed) : "n/a",
+            a_sample.sprinting ? 1 : 0, a_sample.attack, Text(a_sample.lock), Text(a_sample.accepted), a_sample.mode,
+            a_sample.blockedBy);
+
+        track = {a_sample.phase, active, now, position};
+    }
 
     void InstallHooks() {
         if (!IsConfirmedRuntime()) {

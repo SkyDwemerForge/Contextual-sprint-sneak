@@ -179,6 +179,25 @@ namespace {
         CHECK(s.Update(false, true, true, 0.5f) == Action::None);
         CHECK(s.PressAttempts() == 0);
     }
+
+    void TestIsTrying() {
+        SSC::SprintIntent s;
+        CHECK(!s.IsTrying(0.0f));
+        s.OnHoldStarted(false, 0.0f);
+        CHECK(!s.IsTrying(0.0f));  // standing still: nothing was attempted yet
+        CHECK(s.Update(false, false, false, 0.0f) == Action::None);
+        CHECK(s.Update(false, true, false, 1.0f) == Action::Press);
+        CHECK(s.IsTrying(1.0f));
+        CHECK(s.IsTrying(1.0f + SSC::kRetryWindowSecs - 0.01f));
+        CHECK(!s.IsTrying(1.0f + SSC::kRetryWindowSecs + 0.01f));
+        CHECK(s.Update(false, true, true, 1.1f) == Action::None);
+        CHECK(!s.IsTrying(1.1f));  // sprinting
+
+        s.OnHoldStarted(true, 2.0f);
+        CHECK(s.IsTrying(2.0f));
+        s.OnReleased();
+        CHECK(!s.IsTrying(2.0f));
+    }
 }
 
 int main() {
@@ -194,6 +213,7 @@ int main() {
     TestPauseResetsMovementEdge();
     TestHoldStartedWhileMoving();
     TestHoldStartedWhileAccelerating();
+    TestIsTrying();
 
     if (g_failures == 0) {
         std::printf("all SprintIntent tests passed\n");

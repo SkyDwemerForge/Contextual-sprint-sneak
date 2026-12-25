@@ -10,9 +10,12 @@
 
 #ifdef SSC_DIAGNOSTICS
 
+    #include <cstdint>
+    #include <optional>
     #include <string_view>
 
     #include "PCH.h"
+    #include "SprintDirection.h"
 
 namespace Diagnostics {
     enum class TestMode {
@@ -42,6 +45,24 @@ namespace Diagnostics {
 
     // An Input Manager action that the reference mode ignored.
     void OnActionIgnored(int a_id);
+
+    // What the sprint in any direction (DirectionalSprint.h) read and did in one frame.
+    struct DirectionSample {
+        SSC::SprintDirection::Phase phase{};
+        float rawX = 0.0f;
+        float rawY = 0.0f;
+        bool sprinting = false;
+        bool sprintWanted = false;
+        std::uint32_t attack = 0;
+        std::optional<bool> lock;      // TDM_LockRotation, if the graph has it
+        std::optional<bool> accepted;  // whether TDM took the forward direction, if one was sent
+        std::uint32_t mode = 0;        // TDM_API::DirectionalMovementMode
+        const char* blockedBy = "none";
+    };
+
+    // Called once per frame. Logs phase changes, and then every 100 ms outside Idle or while a sprint
+    // is wanted. Format: specs/003-sprint-any-direction/contracts/tdm-integration.md.
+    void OnDirection(const RE::PlayerCharacter* a_player, const DirectionSample& a_sample);
 
     void InstallHooks();
 }

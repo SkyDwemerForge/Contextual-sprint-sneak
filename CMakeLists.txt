@@ -29,6 +29,7 @@ target_include_directories(${PROJECT_NAME}
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${CMAKE_CURRENT_SOURCE_DIR}/extern/InputManagerAPI
+        ${CMAKE_CURRENT_SOURCE_DIR}/extern/TrueDirectionalMovementAPI
         ${CMAKE_CURRENT_SOURCE_DIR}/extern/Detours
 )
 
@@ -54,10 +55,14 @@ if(DEFINED OUTPUT_FOLDER)
     )
 endif()
 
-# Standalone unit tests for the SprintIntent state machine (standard library only, no CommonLib).
-option(SSC_BUILD_TESTS "Build SprintIntent unit tests" OFF)
+# Standalone unit tests for the SprintIntent and SprintDirection state machines (standard library only, no CommonLib).
+option(SSC_BUILD_TESTS "Build the state machine unit tests" OFF)
 if(SSC_BUILD_TESTS)
     add_executable(SprintIntentTests tests/SprintIntentTests.cpp)
     target_include_directories(SprintIntentTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_compile_features(SprintIntentTests PRIVATE cxx_std_23)
+
+    add_executable(SprintDirectionTests tests/SprintDirectionTests.cpp)
+    target_include_directories(SprintDirectionTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_features(SprintDirectionTests PRIVATE cxx_std_23)
 endif()

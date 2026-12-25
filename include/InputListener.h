@@ -22,6 +22,9 @@ namespace InputListener {
 
     void UpdateSSC();
 
+    // Whether the Sprint action is held and the mod is still trying to start the sprint.
+    [[nodiscard]] bool IsTryingToSprint();
+
 #ifdef SSC_DIAGNOSTICS
     // Whether the event is one of the reused events this mod sends, by pointer. The ownership flags
     // of SSCState.h would not tell: a real key event that arrives during the mod's sprint passes them.

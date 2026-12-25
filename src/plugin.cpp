@@ -1,4 +1,5 @@
 #include "Diagnostics.h"
+#include "DirectionalSprint.h"
 #include "Hooks.h"
 #include "InputListener.h"
 #include "InputManagerAPI.h"
@@ -200,6 +201,8 @@ namespace {
 #ifdef SSC_DIAGNOSTICS
                 Diagnostics::LoadMode();
 #endif
+                DirectionalSprint::Reset();
+                DirectionalSprint::LoadSettings();
                 break;
             }
             case SKSE::MessagingInterface::kDataLoaded: {
@@ -208,6 +211,7 @@ namespace {
                 Diagnostics::CacheForms();
                 Diagnostics::LoadMode();
 #endif
+                DirectionalSprint::Init();
                 Hooks::Install_Hooks();
                 spdlog::info("[MSG] Hooks installed.");
                 InputListener::InputListener::Register();

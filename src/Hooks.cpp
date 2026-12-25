@@ -1,6 +1,7 @@
 #include "Hooks.h"
 
 #include "Diagnostics.h"
+#include "DirectionalSprint.h"
 #include "HookUtil.hpp"
 #include "InputListener.h"
 #include "PCH.h"
@@ -16,6 +17,7 @@ namespace Hooks {
                 InputListener::UpdateSSC();
                 if (func == 0) return;
                 reinterpret_cast<Fn*>(func)(a_dispatcher, a_events);
+                DirectionalSprint::AfterInput();
             }
 
             static void Install() {
