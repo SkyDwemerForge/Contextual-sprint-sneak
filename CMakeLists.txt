@@ -34,6 +34,8 @@ target_include_directories(${PROJECT_NAME}
 
 
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23) 
+# Recognition diagnostics (include/Diagnostics.h). The DEBUG macro of PCH.h is also set in Release.
+target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:SSC_DIAGNOSTICS>)
 target_precompile_headers(${PROJECT_NAME} PRIVATE include/PCH.h) 
 
 include(cmake/detours.cmake)

@@ -21,4 +21,15 @@ namespace InputListener {
     };
 
     void UpdateSSC();
+
+#ifdef SSC_DIAGNOSTICS
+    // Whether the event is one of the reused events this mod sends, by pointer. The ownership flags
+    // of SSCState.h would not tell: a real key event that arrives during the mod's sprint passes them.
+    bool IsOwnEvent(const RE::InputEvent* a_event);
+
+    // Sends the Up of a sprint held by this mod, if there is one.
+    void ReleaseHeldSprint();
+
+    bool IsPlayerMoving();
+#endif
 }

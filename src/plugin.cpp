@@ -1,3 +1,4 @@
+#include "Diagnostics.h"
 #include "Hooks.h"
 #include "InputListener.h"
 #include "InputManagerAPI.h"
@@ -196,10 +197,17 @@ namespace {
                     SetupInputManagerAPI();
                     s_apiInitialized = true;
                 }
+#ifdef SSC_DIAGNOSTICS
+                Diagnostics::LoadMode();
+#endif
                 break;
             }
             case SKSE::MessagingInterface::kDataLoaded: {
                 spdlog::info("[MSG] kDataLoaded");
+#ifdef SSC_DIAGNOSTICS
+                Diagnostics::CacheForms();
+                Diagnostics::LoadMode();
+#endif
                 Hooks::Install_Hooks();
                 spdlog::info("[MSG] Hooks installed.");
                 InputListener::InputListener::Register();
